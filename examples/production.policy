@@ -1,3 +1,0 @@
-# Block high severity findings outside examples and tests.
-deny if severity >= high and nonproduction == false because "Review high-severity production findings."
-deny if score >= 0.85 and sensitive == true because "Prioritize findings in sensitive directories."
