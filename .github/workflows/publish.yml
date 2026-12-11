@@ -1,4 +1,4 @@
-name: Publish Noticebook
+name: Build Hisab Kitab
 on:
   push:
     branches: [main]
@@ -18,7 +18,29 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v6
-      - run: node --test tests/planner.test.cjs
+      - run: node --test tests/ledger.test.cjs
+      - run: python tools/icons.py
+      - name: Bundle offline English and Nepali receipt recognition
+        run: |
+          npm install --prefix "$RUNNER_TEMP/ocr" --ignore-scripts tesseract.js@5.1.1
+          modules="$RUNNER_TEMP/ocr/node_modules"
+          mkdir -p site/ocr
+          cp "$modules/tesseract.js/dist/tesseract.min.js" "$modules/tesseract.js/dist/worker.min.js" site/ocr/
+          cp "$modules/tesseract.js-core/tesseract-core-lstm.wasm"* site/ocr/
+          for lang in eng nep; do
+            curl -fsSL --retry 3 "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/main/$lang.traineddata" -o "site/ocr/$lang.traineddata"
+          done
+          cp "$modules/tesseract.js/LICENSE.md" site/ocr/LICENSE-tesseract.txt || cp "$modules/tesseract.js/LICENSE" site/ocr/LICENSE-tesseract.txt
+          curl -fsSL --retry 3 https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/main/LICENSE -o site/ocr/LICENSE-data.txt
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - run: gradle -p android :app:assembleDebug
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk site/HisabKitab.apk
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:

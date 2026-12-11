@@ -1,0 +1,17 @@
+plugins { id 'com.android.application' version '8.7.3' }
+android {
+    namespace 'org.patchatlas.hisab'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'org.patchatlas.hisab'
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName '0.1.0'
+    }
+    sourceSets.main.assets.srcDirs = ['../../site']
+}
+dependencies {
+    implementation 'androidx.webkit:webkit:1.12.1'
+    implementation 'androidx.core:core:1.13.1'
+}
