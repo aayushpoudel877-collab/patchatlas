@@ -10,6 +10,7 @@ import threading
 from uuid import uuid4
 
 from .policy import compile_policy
+from .projects import ProjectStore
 from .report import review
 from .scanner import MAX_FILE, MAX_FILES, MAX_TOTAL
 
@@ -105,21 +106,30 @@ class ScanStore:
             """)
             db.execute("CREATE INDEX IF NOT EXISTS job_state_created ON scan_job(state, created_at, id)")
             db.execute("CREATE INDEX IF NOT EXISTS job_created ON scan_job(created_at, id)")
+        self.projects = ProjectStore(self.connect, utc_now)
 
     @contextmanager
     def connect(self):
         db = sqlite3.connect(self.database, timeout=5)
         db.row_factory = sqlite3.Row
         try:
+            db.execute("PRAGMA foreign_keys = ON")
             db.execute("PRAGMA secure_delete = ON")
             with db:
                 yield db
         finally:
             db.close()
 
-    def enqueue(self, files, policy, request_key=None):
-        payload = encode({"files": validate_bundle(files, policy), "policy": policy})
-        digest = sha256(payload.encode("ascii")).hexdigest() if request_key else None
+    def enqueue(self, files, policy, request_key=None, *, project_id=None, revision=None):
+        normalized = validate_bundle(files, policy)
+        payload = encode({"files": normalized, "policy": policy})
+        if project_id is not None and not isinstance(project_id, str):
+            raise ValueError("Project ID must be text.")
+        if project_id is None and revision is not None:
+            raise ValueError("A revision requires a project.")
+        # Keep the same hash for existing unassigned idempotency keys.
+        request_input = payload if project_id is None else encode([payload, project_id, revision])
+        digest = sha256(request_input.encode("ascii")).hexdigest() if request_key else None
         with self.connect() as db:
             db.execute("BEGIN IMMEDIATE")
             if request_key:
@@ -132,25 +142,39 @@ class ScanStore:
             pending = db.execute("SELECT count(*) FROM scan_job WHERE state IN ('queued','running')").fetchone()[0]
             if pending >= MAX_PENDING:
                 raise QueueFull("The scan queue is full. Wait for a job to finish.")
+            if project_id is not None:
+                source_digest = sha256(encode(normalized).encode("ascii")).hexdigest()
+                manifest_hash = sha256(encode(sorted(normalized)).encode("ascii")).hexdigest()
+                self.projects.register_revision(db, project_id, revision, source_digest, manifest_hash)
             identifier = str(uuid4())
             db.execute("""
                 INSERT INTO scan_job (id,state,created_at,file_count,request_key,request_digest,payload)
                 VALUES (?, 'queued', ?, ?, ?, ?, ?)
             """, (identifier, utc_now(), len(files), request_key, digest, payload))
+            if project_id is not None:
+                db.execute("INSERT INTO project_scan VALUES (?,?,?)", (identifier, project_id, revision))
         return identifier
 
     def get(self, identifier):
         with self.connect() as db:
-            row = db.execute(f"SELECT {PUBLIC_FIELDS}, report FROM scan_job WHERE id = ?",
-                             (identifier,)).fetchone()
+            row = db.execute(f"""
+                SELECT {PUBLIC_FIELDS},report,s.project_id,s.revision,r.source_digest
+                FROM scan_job j LEFT JOIN project_scan s ON s.scan_id = j.id
+                LEFT JOIN project_revision r ON r.project_id = s.project_id AND r.revision = s.revision
+                WHERE j.id = ?
+            """, (identifier,)).fetchone()
         return self.decode(row) if row else None
 
-    def recent(self):
+    def recent(self, project_id=None):
         with self.connect() as db:
+            if project_id is not None:
+                self.projects.project(db, project_id)
             rows = db.execute(f"""
-                SELECT {PUBLIC_FIELDS} FROM scan_job
+                SELECT {PUBLIC_FIELDS},s.project_id,s.revision FROM scan_job j
+                LEFT JOIN project_scan s ON s.scan_id = j.id
+                WHERE (? IS NULL OR s.project_id = ?)
                 ORDER BY created_at DESC, id DESC LIMIT ?
-            """, (MAX_HISTORY,)).fetchall()
+            """, (project_id, project_id, MAX_HISTORY)).fetchall()
         return [self.decode(row) for row in rows]
 
     @staticmethod
@@ -194,7 +218,7 @@ class ScanStore:
                 DELETE FROM scan_job WHERE state IN ('succeeded','failed') AND id NOT IN (
                     SELECT id FROM scan_job WHERE state IN ('succeeded','failed')
                     ORDER BY finished_at DESC, id DESC LIMIT ?
-                )
+                ) AND id NOT IN (SELECT baseline_scan_id FROM project WHERE baseline_scan_id IS NOT NULL)
             """, (MAX_HISTORY,))
 
 

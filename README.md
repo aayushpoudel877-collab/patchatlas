@@ -18,6 +18,8 @@ Open [the local dashboard](http://127.0.0.1:8765). Run the preloaded sample or a
 
 The dashboard stores jobs in SQLite at `~/.patchatlas/scans.sqlite3`. Use `python -m patchatlas serve --database path/to/scans.sqlite3` for a separate workspace. See [the local scan API](docs/LOCAL_SCAN_API.md) for job states, retention and client examples.
 
+Create a project to group reviews by revision, pin a baseline, track decisions, and preview a revised gate against a saved report. The [project review guide](docs/PROJECT_REVIEWS.md) explains the workflow and comparison rules.
+
 ```sh
 python -m patchatlas scan examples --gate
 python -m patchatlas scan path/to/python-project --format sarif --output review.sarif

@@ -45,3 +45,14 @@ details{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
 .history-list{display:grid;gap:8px;margin-top:12px}.history-item{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;text-align:left;white-space:normal}
 .history-item[aria-current="true"]{border-color:var(--accent)}.history-item small{display:block;color:var(--muted);font-weight:400}.history-item .badge{text-transform:capitalize}
 .review-results:empty{display:none}
+
+[hidden]{display:none!important}
+.project-panel{padding:16px 20px;margin-bottom:18px;display:grid;grid-template-columns:1fr minmax(180px,330px);gap:18px}
+.project-controls>label{display:block;color:var(--muted);font-size:13px;margin-bottom:5px}.project-controls>select{width:100%}
+.project-controls button{margin-top:12px}.review-tools{margin-top:12px;padding:12px}
+.review-tools>.secondary{margin-top:10px}.preview-results:not(:empty){padding-top:8px}
+.card .review-state{display:block;margin:8px 0;color:var(--accent)}
+.card select,.card input{width:100%}.card button{margin-top:8px}
+.review-entries{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.resolved:not(:empty){padding-top:8px}
+@media(max-width:620px){.project-panel{grid-template-columns:1fr}}

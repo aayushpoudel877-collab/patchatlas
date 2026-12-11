@@ -38,6 +38,6 @@ Send JSON. Omit `policy` to use the built-in policy. Use the returned resource U
 
 - Up to 12 active jobs, 250 UTF-8 Python files per job, 160 KB per file, and 3 MB total source per job. Paths must be unique and relative.
 - SQLite stores submitted source and policy while each job is queued or running so work survives a restart. The terminal transaction clears the input payload and retains the result or a generic failure message. Results include source paths and may contain user-authored gate reasons. Protect the database, journal and backups as local review data.
-- The store retains up to 100 terminal jobs. Idempotency expires with the corresponding job. An OS-managed lock allows one worker process per workspace database.
+- The store keeps the latest 100 terminal jobs and any older scans pinned as project baselines. Idempotency expires with the corresponding job. An OS-managed lock allows one worker process per workspace database.
 - The loopback API is intended for a trusted local user. Team deployments and access to shared repositories follow the [planned architecture](ARCHITECTURE.md).
 - The synchronous prototype endpoint `POST /api/scan` remains available for existing local clients.
