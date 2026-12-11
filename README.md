@@ -1,5 +1,9 @@
 # PatchAtlas
 
+**Platform roadmap:** [18-month engineering plan](docs/PLAN.md) · [Architecture](docs/ARCHITECTURE.md) · [Evaluation](docs/EVALUATION.md) · [Contributing](CONTRIBUTING.md)
+
+The platform roadmap builds on the runnable prototype described below. The roadmap tracks intended deliverables and release gates.
+
 PatchAtlas is a local Python security review workbench for maintainers, developers and students. Paste or upload Python files in the dashboard, or scan a directory from the terminal. Review findings by file and line, open remediation sources, and apply a release gate.
 
 ## Quick start
@@ -75,4 +79,3 @@ PatchAtlas performs local syntax-pattern checks and basic import alias matching.
 | [Semgrep in the OWASP Developer Guide](https://devguide.owasp.org/en/05-implementation/05-static-analysis/01-semgrep/) | Keep rules explicit and integrate results into development workflows. |
 | [CodeQL Python data flow](https://codeql.github.com/docs/codeql-language-guides/analyzing-data-flow-in-python/) | Use data flow as a reference point for the limits of syntax-pattern detection. |
 | [Lewis et al., Retrieval-Augmented Generation](https://arxiv.org/abs/2005.11401) | Ground generated guidance in retrieved evidence that users can inspect. |
-
