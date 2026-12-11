@@ -1,1 +1,83 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0c5346"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="stylesheet" href="style.css"><title>Hisab Kitab · हिसाब किताब</title><script defer src="ledger.js"></script><script defer src="app.js"></script></head><body><header><strong>हिसाब किताब</strong><span>Hisab Kitab</span><a id="android" href="HisabKitab.apk" download>Android app ↓</a></header><main><div class="intro"><h1>Your ledger</h1><p>पसल र घरको हिसाब · Personal and shop accounts</p></div><div class="stats"><article><small>I owe · तिर्न बाँकी</small><b id="owe">रु 0</b></article><article><small>Owed to me · लिन बाँकी</small><b id="due">रु 0</b></article></div><div class="layout"><section><h2 id="formTitle">New entry</h2><form id="entry"><label>Person or shop · व्यक्ति वा पसल<input id="person" required maxlength="100" list="names" placeholder="e.g. Maya Stores"></label><datalist id="names"></datalist><div class="pair"><label>Account<select id="side"><option value="owe">I owe · तिर्ने</option><option value="due">Owed to me · लिने</option></select></label><label>Entry type<select id="kind"><option value="bill">Bill · बिल</option><option value="payment">Payment · भुक्तानी</option></select></label></div><label>Date<input type="date" required id="date"></label><div class="pair"><label id="totalLabel">Bill total (रु)<input id="total" inputmode="decimal" placeholder="2,450"></label><label>Paid amount (रु)<input id="paid" inputmode="decimal" placeholder="0"></label></div><label>Note · विवरण<input id="note" maxlength="500" placeholder="Groceries, school books…"></label><details><summary>Read a bill or use a sentence</summary><label>Bill photo<input id="photo" type="file" accept="image/*"></label><button id="ocr" type="button" class="secondary">Read amounts from photo</button><label>Receipt text or sentence<textarea id="sentence" placeholder="Maya Stores: total 2450, paid 1500"></textarea></label><button type="button" id="suggest" class="secondary">Use suggested amounts</button><p id="ocrStatus" role="status"></p></details><p id="estimate"></p><button id="save">Save entry</button> <button type="button" id="cancel" hidden class="secondary">Cancel correction</button></form><p id="status" role="status"></p></section><section><h2>Search your हिसाब</h2><label>Person, shop, note, date or amount<input type="search" id="query" placeholder="e.g. Maya or groceries"></label><div id="accounts"></div><h3>Transactions</h3><div id="rows"></div><button id="export" class="secondary">Export matching statement</button></section></div><footer>Entries are saved on this device. The web and Android apps keep their own ledgers. Clearing app or browser data removes the ledger.</footer></main></body></html>
+<!doctype html>
+<html lang="en" data-radius="soft">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Record shop and household bills, payments and balances in Nepalese rupees. Works offline and keeps your ledger on your phone.">
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+<title>Hisab Kitab · हिसाब किताब</title>
+<script defer src="ledger.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<!-- taste deal: palette white-mint-tiles (a white ledger page with the mint of money coming in), type funnel, radius soft, buttons solid -->
+<a class="skip" href="#main">Skip to the ledger</a>
+<header class="bar"><div class="wrap bar__in"><strong class="mark">हिसाब किताब</strong><span class="muted">Hisab Kitab</span><a id="android" class="btn btn--secondary" href="HisabKitab.apk" download>Get the Android app</a></div></header>
+<main id="main" class="wrap">
+<div class="intro"><h1>Your shop and household ledger</h1><p class="muted">पसल र घरको हिसाब · Bills, payments and balances in rupees, kept on this phone</p></div>
+<div class="stats">
+  <article class="stat stat--dark"><small>I owe · तिर्न बाँकी</small><b id="owe">रु 0</b></article>
+  <article class="stat"><small>Owed to me · लिन बाँकी</small><b id="due">रु 0</b></article>
+</div>
+<div class="layout">
+<div class="col">
+  <section class="card" aria-labelledby="quickTitle">
+    <h2 id="quickTitle">Quick entry · छिटो प्रविष्टि</h2>
+    <p class="muted">Type an amount next to a name and add it for today.</p>
+    <form id="enrol" class="enrol">
+      <label>New person or shop<input id="enrolName" maxlength="100" required placeholder="e.g. Ram Kirana"></label>
+      <label>Account<select id="enrolSide"><option value="due">Owed to me · लिने</option><option value="owe">I owe · तिर्ने</option></select></label>
+      <button class="btn btn--secondary">Add person</button>
+    </form>
+    <div id="quick"></div>
+    <p id="quickStatus" role="status"></p>
+  </section>
+  <section class="card" aria-labelledby="formTitle">
+    <h2 id="formTitle">New entry</h2>
+    <form id="entry">
+      <label>Person or shop · व्यक्ति वा पसल<input id="person" required maxlength="100" list="names" placeholder="e.g. Maya Stores"></label><datalist id="names"></datalist>
+      <div class="pair"><label>Account<select id="side"><option value="owe">I owe · तिर्ने</option><option value="due">Owed to me · लिने</option></select></label><label>Entry type<select id="kind"><option value="bill">Bill · बिल</option><option value="payment">Payment · भुक्तानी</option></select></label></div>
+      <label>Date<input type="date" required id="date"></label>
+      <div class="pair"><label id="totalLabel">Bill total (रु)<input id="total" inputmode="decimal" placeholder="2,450"></label><label>Paid amount (रु)<input id="paid" inputmode="decimal" placeholder="0"></label></div>
+      <label>Note · विवरण<input id="note" maxlength="500" placeholder="Groceries, school books…"></label>
+      <details class="read"><summary>Read a bill photo or a list of names</summary>
+        <label>Bill or list photo<input id="photo" type="file" accept="image/*"></label>
+        <button id="ocr" type="button" class="btn btn--secondary">Read the photo</button>
+        <label>Receipt text or list<textarea id="sentence" placeholder="Total 2450, paid 1500&#10;or one per line:&#10;Maya 500&#10;Ram 1,200"></textarea></label>
+        <button type="button" id="suggest" class="btn btn--secondary">Find amounts and names</button>
+        <p id="ocrStatus" role="status"></p>
+        <div id="found" hidden></div>
+      </details>
+      <p id="estimate"></p>
+      <div class="actions"><button id="save" class="btn btn--primary">Save entry</button><button type="button" id="cancel" hidden class="btn btn--secondary">Cancel correction</button></div>
+    </form>
+    <p id="status" role="status"></p>
+  </section>
+</div>
+<div class="col">
+  <section class="card" aria-labelledby="askTitle">
+    <h2 id="askTitle">Search or ask · खोज्नुहोस्</h2>
+    <label>Name, note, date, amount or a question<input type="search" id="query" placeholder="e.g. Maya, payments this month, आज"></label>
+    <p id="answer" role="status"></p>
+    <div id="accounts"></div>
+    <h3>Transactions</h3>
+    <div id="rows"></div>
+    <button id="export" class="btn btn--secondary">Export matching statement</button>
+  </section>
+  <section class="card" aria-labelledby="backupTitle">
+    <h2 id="backupTitle">Backup · ब्याकअप</h2>
+    <p class="muted">Save one file with every entry, correction, photo and saved person. Restore it on a new phone or after clearing data. Anyone with the file can read your ledger.</p>
+    <div class="actions"><button id="backup" class="btn btn--secondary">Save backup</button><button id="restore" class="btn btn--secondary">Restore backup</button></div>
+    <input id="restoreFile" type="file" accept=".json,application/json" hidden>
+    <p id="backupStatus" role="status"></p>
+  </section>
+</div>
+</div>
+<footer class="muted">Entries are saved on this device. The web and Android apps keep their own ledgers. Clearing app or browser data removes the ledger, so save a backup first. A backup also moves a ledger between them. Reading photos, matching names and answering questions all happen on this device.</footer>
+</main>
+</body>
+</html>
