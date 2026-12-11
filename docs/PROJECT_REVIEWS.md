@@ -1,6 +1,6 @@
 # Local project reviews
 
-Start PatchAtlas with `python -m patchatlas serve`, then open [the local workbench](http://127.0.0.1:8765).
+Start PatchAtlas with `python -m patchatlas serve`, then open [the local workbench](http://127.0.0.1:8765/workbench).
 
 1. Open **New project**, name it and select it.
 2. Enter a release tag or commit SHA as your revision label, add files and run the review.

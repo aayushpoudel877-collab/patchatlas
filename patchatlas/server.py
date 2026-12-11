@@ -15,6 +15,7 @@ from .report import review
 from .scanner import MAX_TOTAL, RULES
 
 WEB = Path(__file__).parent / "web"
+SAFETY = Path(__file__).parent / "safety"
 SCAN_ROUTE = "/api/v1/scans"
 PROJECT_ROUTE = "/api/v1/projects"
 JOB_ID = re.compile(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}")
@@ -22,9 +23,15 @@ REQUEST_KEY = re.compile(r"[A-Za-z0-9._-]{1,128}")
 
 
 class Handler(BaseHTTPRequestHandler):
-    routes = {"/": ("index.html", "text/html; charset=utf-8"),
-              "/app.js": ("app.js", "text/javascript; charset=utf-8"),
-              "/style.css": ("style.css", "text/css; charset=utf-8")}
+    routes = {
+        "/": (SAFETY / "index.html", "text/html; charset=utf-8"),
+        "/checks.js": (SAFETY / "checks.js", "text/javascript; charset=utf-8"),
+        "/safety.js": (SAFETY / "safety.js", "text/javascript; charset=utf-8"),
+        "/safety.css": (SAFETY / "safety.css", "text/css; charset=utf-8"),
+        "/workbench": (WEB / "index.html", "text/html; charset=utf-8"),
+        "/app.js": (WEB / "app.js", "text/javascript; charset=utf-8"),
+        "/style.css": (WEB / "style.css", "text/css; charset=utf-8"),
+    }
 
     def local_host(self):
         return self.headers.get("Host") in {f"127.0.0.1:{self.server.server_port}",
@@ -52,7 +59,7 @@ class Handler(BaseHTTPRequestHandler):
         url = urlsplit(self.path)
         if url.path in self.routes:
             filename, content_type = self.routes[url.path]
-            return self.respond(200, (WEB / filename).read_bytes(), content_type)
+            return self.respond(200, filename.read_bytes(), content_type)
         store = getattr(self.server, "store", None)
         try:
             if store is not None:

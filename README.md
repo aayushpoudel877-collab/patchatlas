@@ -1,6 +1,8 @@
 # PatchAtlas
 
-**Platform roadmap:** [18-month engineering plan](docs/PLAN.md) · [Architecture](docs/ARCHITECTURE.md) · [Evaluation](docs/EVALUATION.md) · [Contributing](CONTRIBUTING.md)
+**For everyone:** [Open Scam Check](https://aayushpoudel877-collab.github.io/patchatlas/) and paste an unexpected message or website address. The page checks common warning signs and offers next steps in English or Nepali. Text stays in your browser, and links are shown as text.
+
+**For developers:** [18-month engineering plan](docs/PLAN.md) · [Architecture](docs/ARCHITECTURE.md) · [Evaluation](docs/EVALUATION.md) · [Contributing](CONTRIBUTING.md)
 
 The platform roadmap builds on the runnable prototype described below. The roadmap tracks intended deliverables and release gates.
 
@@ -14,7 +16,7 @@ Requires Python 3.11 or later. The core uses the Python standard library and run
 python -m patchatlas serve
 ```
 
-Open [the local dashboard](http://127.0.0.1:8765). Run the preloaded sample or add your Python source. Open a completed review from Scan history to revisit its findings or export JSON. History survives a server restart. Directory scans preserve relative paths and are available through the CLI.
+Open [Scam Check](http://127.0.0.1:8765) or the [developer workbench](http://127.0.0.1:8765/workbench). In the workbench, run the preloaded sample or add your Python source. Open a completed review from Scan history to revisit its findings or export JSON. History survives a server restart. Directory scans preserve relative paths and are available through the CLI.
 
 The dashboard stores jobs in SQLite at `~/.patchatlas/scans.sqlite3`. Use `python -m patchatlas serve --database path/to/scans.sqlite3` for a separate workspace. See [the local scan API](docs/LOCAL_SCAN_API.md) for job states, retention and client examples.
 

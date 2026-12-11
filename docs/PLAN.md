@@ -6,6 +6,8 @@
 
 ## Product
 
+The public entry point is Scam Check, a browser-only tool for reviewing suspicious messages and links in plain language. The repository workbench is the developer entry point. Each has a separate workflow and privacy boundary, with a direct link between the public page and the developer project.
+
 PatchAtlas gives software teams a shared place to review security findings before code ships. A repository owner enrolls a repository, chooses a policy and starts a scan on an immutable revision. Reviewers triage evidence, compare baselines, request sourced remediation and record a decision. Maintainers see the release check and can explain every decision later. Security leads see trends, exceptions and ownership across projects. Students and maintainers can use the same workflow in a single-user installation.
 
 **Chosen direction.** A repository review platform joins compilers, security engineering, ML and retrieval around one verifiable decision. A standalone scanner would overlap with existing tools. A standalone coding assistant would make ground truth, permissions and release decisions much harder to verify. PatchAtlas uses existing report formats and compatible scanners where practical and invests in normalization, evidence, safe policy execution, prioritization and team workflows.
