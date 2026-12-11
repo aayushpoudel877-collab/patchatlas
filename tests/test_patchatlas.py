@@ -130,7 +130,7 @@ class EntryPointTests(unittest.TestCase):
             thread.start()
             url = f"http://127.0.0.1:{server.server_port}"
             try:
-                for path, expected in [("/", b"Review findings"), ("/app.js", b"/api/scan"),
+                for path, expected in [("/", b"Review findings"), ("/app.js", b"/api/v1/scans"),
                                        ("/style.css", b".workspace")]:
                     with urlopen(url + path, timeout=5) as reply:
                         self.assertIn(expected, reply.read())
@@ -150,4 +150,3 @@ class EntryPointTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-

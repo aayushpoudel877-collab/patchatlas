@@ -27,11 +27,13 @@ def main(argv=None):
     commands.add_parser("benchmark", help="evaluate triage and retrieval against bundled cases")
     server = commands.add_parser("serve", help="start the local browser dashboard")
     server.add_argument("--port", type=int, default=8765)
+    server.add_argument("--database", type=Path, default=Path.home() / ".patchatlas" / "scans.sqlite3",
+                        help="SQLite history file (default: ~/.patchatlas/scans.sqlite3)")
     args = parser.parse_args(argv)
     try:
         if args.command == "serve":
             from .server import serve
-            serve(args.port)
+            serve(args.port, args.database)
         elif args.command == "compile-policy":
             print(json.dumps(compile_policy(args.path.read_text(encoding="utf-8-sig")), indent=2))
         elif args.command == "explain":
@@ -75,4 +77,3 @@ def text_report(result):
 
 if __name__ == "__main__":
     raise SystemExit(main())
-

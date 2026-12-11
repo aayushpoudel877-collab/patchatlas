@@ -6,6 +6,10 @@ const demo = {
 };
 let uploaded = Object.create(null);
 let last = null;
+let selected = null;
+let pollGeneration = 0;
+let historyGeneration = 0;
+const scansUrl = "/api/v1/scans";
 
 function element(tag, text, className) {
   const node = document.createElement(tag);
@@ -60,10 +64,84 @@ function markStale() {
   $("export").disabled = true;
 }
 
+async function request(path, options) {
+  const response = await fetch(path, options);
+  const data = await response.json();
+  if (!response.ok) throw Error(data.error || "The request failed.");
+  return data;
+}
+
+async function refreshHistory() {
+  const generation = ++historyGeneration;
+  const history = $("history-list");
+  try {
+    const {scans} = await request(scansUrl);
+    if (generation !== historyGeneration) return;
+    const items = scans.map(job => {
+      const item = element("button", "", "secondary history-item");
+      const title = element("span", "Scan " + job.id.slice(0, 8));
+      title.append(element("small", new Date(job.created_at).toLocaleString() +
+        " · " + job.file_count + (job.file_count === 1 ? " file" : " files")));
+      const badge = element("span", job.summary?.gate ?? job.state, "badge");
+      badge.dataset.state = job.summary?.gate ?? job.state;
+      item.type = "button";
+      item.setAttribute("aria-current", String(job.id === selected));
+      item.append(title, badge);
+      item.addEventListener("click", () => openScan(job.id));
+      return item;
+    });
+    const active = history.contains(document.activeElement) &&
+      [...history.children].indexOf(document.activeElement);
+    history.replaceChildren(...items);
+    if (active !== false && active >= 0) history.children[active]?.focus();
+    $("history-status").textContent = items.length ? "" : "Completed and pending scans will appear here.";
+  } catch (error) {
+    if (generation === historyGeneration) $("history-status").textContent = error.message;
+  }
+}
+
+async function openScan(id) {
+  selected = id;
+  const generation = ++pollGeneration;
+  last = null;
+  $("export").disabled = true;
+  $("count").textContent = "—";
+  $("total").textContent = "—";
+  $("gate").textContent = "—";
+  delete $("gate").dataset.state;
+  $("results").replaceChildren();
+  $("feedback").textContent = "Loading scan…";
+  refreshHistory();
+  try {
+    for (;;) {
+      const job = await request(scansUrl + "/" + id);
+      if (generation !== pollGeneration) return;
+      if (job.state === "succeeded") {
+        last = job.report;
+        render();
+        $("feedback").textContent = "Showing scan " + id.slice(0, 8) + ".";
+        $("export").disabled = false;
+        break;
+      }
+      if (job.state === "failed") {
+        $("feedback").textContent = job.error;
+        break;
+      }
+      $("feedback").textContent = job.state === "queued" ? "Scan queued…" : "Reviewing source…";
+      await new Promise(resolve => setTimeout(resolve, 600));
+      if (generation !== pollGeneration) return;
+    }
+  } catch (error) {
+    if (generation === pollGeneration) $("feedback").textContent = error.message;
+  } finally {
+    if (generation === pollGeneration) refreshHistory();
+  }
+}
+
 async function run() {
   $("scan").disabled = true;
   $("demo").disabled = true;
-  $("feedback").textContent = "Reviewing source…";
+  $("feedback").textContent = "Submitting scan…";
   $("export").disabled = true;
   const inputs = [$("filename"), $("source"), $("policy"), $("upload")];
   inputs.forEach(input => { input.disabled = true; });
@@ -75,14 +153,10 @@ async function run() {
       if (!name || !source.trim()) throw Error("Enter a file path and source, or add Python files.");
       Object.defineProperty(files, name, {value: source, enumerable: true, configurable: true});
     }
-    const response = await fetch("/api/scan", {method:"POST", headers:{"Content-Type":"application/json"},
+    const job = await request(scansUrl, {method:"POST",
+      headers:{"Content-Type":"application/json", "Idempotency-Key":crypto.randomUUID()},
       body:JSON.stringify({files, policy:$("policy").value})});
-    const result = await response.json();
-    if (!response.ok) throw Error(result.error);
-    last = result;
-    render();
-    $("feedback").textContent = "";
-    $("export").disabled = false;
+    openScan(job.id);
   } catch (error) {
     $("feedback").textContent = error.message;
   } finally {
@@ -98,7 +172,7 @@ function loadDemo() {
   uploaded = {"tests/test_digest.py": demo["tests/test_digest.py"]};
   $("upload").value = "";
   $("files").textContent = "Additional file · tests/test_digest.py";
-  run();
+  markStale();
 }
 
 $("upload").addEventListener("change", async (event) => {
@@ -145,4 +219,6 @@ $("export").addEventListener("click", () => {
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
+$("refresh").addEventListener("click", refreshHistory);
 loadDemo();
+refreshHistory();

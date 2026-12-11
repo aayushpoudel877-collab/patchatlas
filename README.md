@@ -14,7 +14,9 @@ Requires Python 3.11 or later. The core uses the Python standard library and run
 python -m patchatlas serve
 ```
 
-Open [the local dashboard](http://127.0.0.1:8765). It starts with a sample review. Load Python files or paste source, optionally edit the release policy, then run the review. Directory scans preserve relative paths and are available through the CLI.
+Open [the local dashboard](http://127.0.0.1:8765). Run the preloaded sample or add your Python source. Open a completed review from Scan history to revisit its findings or export JSON. History survives a server restart. Directory scans preserve relative paths and are available through the CLI.
+
+The dashboard stores jobs in SQLite at `~/.patchatlas/scans.sqlite3`. Use `python -m patchatlas serve --database path/to/scans.sqlite3` for a separate workspace. See [the local scan API](docs/LOCAL_SCAN_API.md) for job states, retention and client examples.
 
 ```sh
 python -m patchatlas scan examples --gate

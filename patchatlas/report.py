@@ -54,9 +54,13 @@ def project_paths(root):
                 yield Path(directory) / name
 
 
-def review(files, policy=DEFAULT):
+def review(files, policy=DEFAULT, max_findings=None):
     program = compile_policy(policy)
     findings, diagnostics = scan(files)
+    scanned = len(files) - len(diagnostics)
+    if max_findings is not None and len(findings) > max_findings:
+        findings = sorted(findings, key=lambda finding: -SEVERITY[finding.severity])[:max_findings]
+        diagnostics.append({"path": "Scan", "message": f"Report truncated at {max_findings} findings. Split the input and review each part."})
     output = []
     for finding in findings:
         rule = RULES[finding.rule]
@@ -70,7 +74,7 @@ def review(files, policy=DEFAULT):
                        "violations": evaluate(program, context),
                        "sources": [asdict(doc) for doc in evidence_for(finding.rule)]})
     output.sort(key=lambda row: (-row["score"], row["path"], row["line"], row["rule"]))
-    return {"scanned": len(files) - len(diagnostics), "findings": output, "diagnostics": diagnostics,
+    return {"scanned": scanned, "findings": output, "diagnostics": diagnostics,
             "gate": status(output, diagnostics, len(files))}
 
 
@@ -100,4 +104,3 @@ def sarif(result):
             "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
             "runs": [{"tool": {"driver": {"name": "PatchAtlas", "rules": rules}},
                       "invocations": [invocation], "results": results}]}
-
