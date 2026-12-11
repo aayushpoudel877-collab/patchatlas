@@ -32,6 +32,15 @@ jobs:
           done
           cp "$modules/tesseract.js/LICENSE.md" site/ocr/LICENSE-tesseract.txt || cp "$modules/tesseract.js/LICENSE" site/ocr/LICENSE-tesseract.txt
           curl -fsSL --retry 3 https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/main/LICENSE -o site/ocr/LICENSE-data.txt
+      - name: Bundle interface fonts (SIL Open Font License)
+        run: |
+          npm install --prefix "$RUNNER_TEMP/fonts" --ignore-scripts @fontsource/funnel-display@5 @fontsource/funnel-sans@5 @fontsource/noto-sans-devanagari@5
+          src="$RUNNER_TEMP/fonts/node_modules/@fontsource"
+          mkdir -p site/fonts
+          cp "$src/funnel-display/files/funnel-display-latin-400-normal.woff2" site/fonts/
+          cp "$src/funnel-sans/files/funnel-sans-latin-400-normal.woff2" "$src/funnel-sans/files/funnel-sans-latin-600-normal.woff2" site/fonts/
+          cp "$src/noto-sans-devanagari/files/noto-sans-devanagari-devanagari-400-normal.woff2" "$src/noto-sans-devanagari/files/noto-sans-devanagari-devanagari-600-normal.woff2" site/fonts/
+          for f in funnel-display funnel-sans noto-sans-devanagari; do cp "$src/$f/LICENSE" "site/fonts/LICENSE-$f.txt"; done
       - uses: actions/setup-java@v4
         with:
           distribution: temurin

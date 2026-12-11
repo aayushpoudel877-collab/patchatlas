@@ -1,0 +1,8 @@
+site/ocr/
+site/icon-*.png
+site/HisabKitab.apk
+android/**/build/
+.gradle/
+node_modules/
+site/fonts/
+.taste-skill/
