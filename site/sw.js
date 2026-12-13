@@ -1,4 +1,4 @@
-const CACHE="hisab-v1";
+const CACHE="hisab-v2";
 const scope=self.registration.scope;
 self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(["./","index.html","style.css","app.js","ledger.js","manifest.webmanifest","icon-192.png","icon-512.png"].map(s=>new URL(s,scope).href)))));
 self.addEventListener("activate",e=>e.waitUntil(self.clients.claim()));

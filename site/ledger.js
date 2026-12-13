@@ -33,18 +33,24 @@ const Ledger = (() => {
     }
   }
   function search(rows,query) {
-    const normalized=key(digits(query));
+    let normalized=key(digits(query)).replace(/(\d),(?=\d)/g,"$1").replace(/[?？]/g,"").trim();
+    let side;
+    if (/\b(?:do i owe|i owe)\b|तिर्न/.test(normalized)) side="owe";
+    else if (/\b(?:owe[s]? me|owed to me)\b|लिन बाँकी/.test(normalized)) side="due";
+    normalized=normalized.replace(/\b(?:how much|do i owe|i owe|does|owes? me|owed to me)\b/g," ")
+      .replace(/(?:लाई|सँग|मा)?\s*कति|कसले|तिर्नु? पर्ने|तिर्न|लिन बाँकी|बाँकी|(?:^|\s)छ$/g," ").trim();
     const terms=normalized.split(/\s+/).filter(Boolean);
     return rows.filter(e=>{
+      if(side && e.side!==side) return false;
       const hay=key(digits([e.person,e.note,e.date,e.kind,e.side==="owe"?"I owe तिर्न बाँकी":"owed to me लिन बाँकी",e.total/100,e.paid/100].join(" ")));
       return terms.every(t=>hay.includes(t));
     });
   }
   function suggest(text) {
-    const s=digits(text);
+    const s=digits(text).replace(/,(?!\d)/g," ");
     const num="(?:रु\\.?|Rs\\.?|NPR)?\\s*([0-9][0-9,]*(?:\\.\\d{1,2})?)";
     const take=label=>s.match(new RegExp(label+"\\s*[:=–-]?\\s*"+num,"i"))?.[1] || "";
-    return {total:take("(?:grand total|bill total|total|जम्मा|कुल)"),paid:take("(?:paid|तिरेको|भुक्तानी)")};
+    return {total:take("(?:grand total|bill total|total|जम्मा|कुल|bill|बिल)"),paid:take("(?:paid|तिरेको|भुक्तानी)")};
   }
   return {amount,current,key,bucket,delta,money,search,validate,suggest};
 })();

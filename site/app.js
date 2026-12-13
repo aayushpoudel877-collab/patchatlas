@@ -6,7 +6,7 @@ let db, events=[], editing=null, busy=false;
 function node(tag,text,cls){const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;return n;}
 function localDate(){const d=new Date();return new Date(+d-d.getTimezoneOffset()*60000).toISOString().slice(0,10);}
 function matching(){
-  const q=$("query").value.replace(/लाई|सँग/g," ").replace(/(?:कति|छ\?|कसले|पैसा|how much|do i|does|to me|owe me)\s*/gi," ").replace(/[?？]/g," ").trim();
+  const q=$("query").value;
   return Ledger.search(Ledger.current(events),q).reverse();
 }
 function render(){
@@ -15,8 +15,9 @@ function render(){
   for(const side of ["owe","due"])$(side).textContent=money(balances[side]);
   $("names").replaceChildren(...[...names].map(s=>new Option(s,s)));
   const visible=matching(), groups=new Map();
-  for(const e of visible){const k=Ledger.bucket(e);const g=groups.get(k)||{person:e.person,side:e.side,sum:0};g.sum+=Ledger.delta(e);groups.set(k,g);}
-  $("accounts").replaceChildren(...[...groups.values()].map(g=>node("strong",g.person+" · "+(g.side==="owe"?"I owe":"Owed to me")+" · "+money(g.sum),"account")));
+  for(const e of visible){const k=Ledger.bucket(e);const g=groups.get(k)||{person:e.person,side:e.side,sum:0};groups.set(k,g);}
+  for(const e of rows){const account=groups.get(Ledger.bucket(e));if(account)account.sum+=Ledger.delta(e);}
+  $("accounts").replaceChildren(...[...groups.values()].map(g=>node("strong",g.person+" · Full balance · "+(g.side==="owe"?"I owe":"Owed to me")+" · "+money(g.sum),"account")));
   const list=$("rows");list.replaceChildren();
   if(!visible.length)list.append(node("p",rows.length?"No matching entries.":"Save your first bill to start your ledger."));
   for(const e of visible){
@@ -61,7 +62,7 @@ $("entry").onsubmit=async ev=>{
     await persist(e,prior?.version||0);resetForm();refresh();$("status").textContent="Entry saved · सुरक्षित भयो";
   }catch(err){$("status").textContent=err.message;}finally{busy=false;$("save").disabled=false;}
 };
-function applySuggestions(){const s=Ledger.suggest($("sentence").value);if(s.total)$("total").value=s.total;if(s.paid)$("paid").value=s.paid;estimate();$("ocrStatus").textContent=s.total||s.paid?"Review the suggested amounts before saving.":"No labeled total or payment found. Enter the amounts above.";}
+function applySuggestions(){const s=Ledger.suggest($("sentence").value);const name=$("sentence").value.match(/^([^:\n]{1,100}):\s*(?:total|जम्मा|bill|बिल)/i);if(name&&!$("person").value)$("person").value=name[1].trim();if(s.total)$("total").value=s.total;if(s.paid)$("paid").value=s.paid;estimate();$("ocrStatus").textContent=s.total||s.paid?"Review the suggested amounts before saving.":"No labeled total or payment found. Enter the amounts above.";}
 $("suggest").onclick=applySuggestions;
 $("ocr").onclick=async()=>{
   const file=$("photo").files[0];if(!file){$("ocrStatus").textContent="Choose a bill photo first.";return;}
@@ -76,7 +77,7 @@ $("ocr").onclick=async()=>{
 };
 $("export").onclick=()=>{
   const lines=matching().map(e=>[e.date,e.person,e.side==="owe"?"I owe":"Owed to me",e.kind,"Bill "+money(e.total),"Paid "+money(e.paid),e.note].join(" | "));
-  const text=["Hisab Kitab statement",...Array.from($("accounts").children,n=>n.textContent),"",...lines].join("\n");
+  const text=["Hisab Kitab statement",...Array.from($("accounts").children,n=>n.textContent),"","Matching transactions",...lines].join("\n");
   if(nativeApp){HisabAndroid.saveStatement(text);return;}
   const url=URL.createObjectURL(new Blob([text],{type:"text/plain;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="hisab-statement.txt";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 };

@@ -32,6 +32,11 @@ jobs:
           done
           cp "$modules/tesseract.js/LICENSE.md" site/ocr/LICENSE-tesseract.txt || cp "$modules/tesseract.js/LICENSE" site/ocr/LICENSE-tesseract.txt
           curl -fsSL --retry 3 https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/main/LICENSE -o site/ocr/LICENSE-data.txt
+      - name: Check web ledger in mobile Chrome
+        run: |
+          npm install --ignore-scripts --no-save playwright-core@1.55.0
+          python -m http.server 8000 --directory site &
+          node tests/browser.cjs
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -45,5 +50,7 @@ jobs:
       - uses: actions/upload-pages-artifact@v4
         with:
           path: site
+      - name: Allow the uploaded artifact to become available
+        run: sleep 15
       - uses: actions/deploy-pages@v4
         id: deploy
